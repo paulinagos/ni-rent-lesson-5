@@ -82,3 +82,29 @@ def test_create_apartment_settlement():
     assert settlement_february.total_bills_pln == 0.0
     assert settlement_february.total_due_pln == 4200.0
     assert manager.create_apartment_settlement("nieistniejace-mieszkanie", 2025, 1) is None
+
+def test_create_tenant_settlement():
+    manager = Manager(Parameters())
+    apt_settlement = manager.create_apartment_settlement("apart-polanka", 2025, 1)
+    settlements = manager.create_tenant_settlements(apt_settlement)
+    assert len(settlements) == 3
+    by_tenant = {s.tenant: s for s in settlements}
+    assert by_tenant["tenant-1"].rent_pln == 1500.0
+    assert by_tenant["tenant-1"].bills_pln == pytest.approx(910.0/3)
+    assert by_tenant["tenant-1"].total_due_pln == pytest.approx(1500.0+ 910.0/3)
+    assert by_tenant["tenant-1"].balance_pln == pytest.approx(-(1500.0 + 910.0 / 3))
+    assert by_tenant["tenant-2"].bills_pln == pytest.approx(910.0/3)
+    assert by_tenant["tenant-3"].bills_pln == pytest.approx(910.0/3)
+
+    manager.tenants = {"tenant-1": manager.tenants["tenant-1"]}
+    apt_settlement_one = manager.create_apartment_settlement("apart-polanka", 2025, 1)
+    settlements_one = manager.create_tenant_settlements(apt_settlement_one)
+    assert len(settlements_one) == 1
+    assert settlements_one[0].tenant == "tenant-1"
+    assert settlements_one[0].bills_pln == 910.0
+    assert settlements_one[0].total_due_pln == 2410.0
+
+    manager.tenants = {}
+    apt_settlement_none = manager.create_apartment_settlement("apart-polanka", 2025, 1)
+    settlements_none = manager.create_tenant_settlements(apt_settlement_none)
+    assert settlements_none == []
