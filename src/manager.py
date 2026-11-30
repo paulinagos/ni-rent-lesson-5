@@ -1,4 +1,4 @@
-from src.models import Apartment, Bill, Parameters, Tenant, Transfer
+from src.models import Apartment, ApartmentSettlement, Bill, Parameters, Tenant, Transfer
 
 
 class Manager:
@@ -41,3 +41,17 @@ class Manager:
             total += bill.amount_pln
         return total
     
+    def create_apartment_settlement(self, apartment_key: str, year: int, month: int) -> ApartmentSettlement | None:
+        if apartment_key not in self.apartments:
+            return None
+        total_bills_pln = self.get_apartment_costs(apartment_key, year, month)
+        total_rent_pln = sum(tenant.rent_pln for tenant in self.tenants.values() if tenant.apartment == apartment_key )
+        total_due_pln = total_rent_pln + total_bills_pln
+        return ApartmentSettlement(
+            apartment=apartment_key, 
+            month=month,
+            year=year,
+            total_rent_pln=total_rent_pln,
+            total_bills_pln=total_bills_pln,
+            total_due_pln=total_due_pln,
+        )

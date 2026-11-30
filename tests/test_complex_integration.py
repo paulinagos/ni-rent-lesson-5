@@ -66,3 +66,19 @@ def test_apartment_costs_invalid_month():
         manager.get_apartment_costs("apart-polanka", 2025, 0)
     with pytest.raises(ValueError):
         manager.get_apartment_costs("apart-polanka", 2025, -1)
+
+def test_create_apartment_settlement():
+    manager = Manager(Parameters())
+    settlement_january = manager.create_apartment_settlement("apart-polanka", 2025, 1)
+    assert settlement_january is not None
+    assert settlement_january.apartment == "apart-polanka"
+    assert settlement_january.year == 2025
+    assert settlement_january.month == 1
+    assert settlement_january.total_rent_pln == 4200.0
+    assert settlement_january.total_bills_pln == 910.0
+    assert settlement_january.total_due_pln == 5110.0
+    settlement_february = manager.create_apartment_settlement("apart-polanka", 2025, 2)
+    assert settlement_february is not None
+    assert settlement_february.total_bills_pln == 0.0
+    assert settlement_february.total_due_pln == 4200.0
+    assert manager.create_apartment_settlement("nieistniejace-mieszkanie", 2025, 1) is None
